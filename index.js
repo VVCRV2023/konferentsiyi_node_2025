@@ -9,7 +9,7 @@ const urlencodedParser = bodyParser.urlencoded({extended: false}); //для об
 
 app.use(express.static('img'))
 
-const zagolovok = "Облік конференцій"
+const zagolovok = "Облік конференцій 2025"
 
 //авторизація
 function createStore() {
