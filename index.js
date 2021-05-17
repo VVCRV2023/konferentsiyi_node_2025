@@ -71,6 +71,7 @@ app.post("/login", function(req, res){
     }); //завершення pool.query
 });
 
+
 app.get("/logout", function(req, res){
     req.session.username =''
     res.redirect("/");
