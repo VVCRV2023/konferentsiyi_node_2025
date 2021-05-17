@@ -1,0 +1,69 @@
+<div class="container" style="min-height: 50vh">
+	<div class="row">
+      	<div class="col-6 text-center mx-auto">
+            <h2 class="text-primary">Учасник 
+				&#8220;{{uchasnyky.pib}}&#8221; 
+				<br>(редагування)
+			</h2>
+ 		  <form method="post" action="/uchasnyky_edit">
+               <div class="form-group">
+                <label for="pib">ПІБ</label>
+                <input type="text" class="form-control" name="pib" placeholder="Вкажіть ПІБ" value="{{uchasnyky.pib}}">
+               </div>
+			  <div class="form-group">
+                <label for="stupin">Науковий ступінь</label>
+				  <input list="id" class="form-control" name="stupin" placeholder="Вкажіть науковий ступінь" autocomplete="off" value="{{uchasnyky.stupin}}">
+   				<datalist id="id">
+					<option	value="доктор філософії, PhD"></option>
+					<option	value="доктор, Dhd"></option>
+   				</datalist> 			  
+               </div>
+			  <div class="form-group">
+                <label for="zvannia">Вчене звання</label>
+				  <input list="id2" class="form-control" name="zvannia" placeholder="Вкажіть вчене звання" autocomplete="off" value="{{uchasnyky.zvannia}}">
+   				<datalist id="id2">
+					<option	value="доцент"></option>
+					<option	value="професор"></option>
+   				</datalist> 			  
+               </div>
+			  <div class="form-group">
+                <label for="tema">Тема доповіді</label>
+                <input type="text" class="form-control" name="tema" placeholder="Вкажіть тему" value="{{uchasnyky.tema}}">
+               </div>
+			  <div class="form-group">
+                <label for="e_mail">E-mail</label>
+                <input type="email" class="form-control" name="e_mail" placeholder="Вкажіть E-mail" value="{{uchasnyky.e_mail}}">
+               </div>
+			  <div class="form-group">
+                <label for="telefon">Телефон</label>
+                <input type="text" class="form-control" name="telefon" placeholder="Вкажіть телефон" value="{{uchasnyky.telefon}}">
+               </div>
+			   <div class="form-group">
+				   <div class="form-check text-left">
+				  <input class="form-check-input" type="checkbox" name="prozhyvannia" {{prozhyvannia}}>
+				  <label class="form-check-label" for="prozhyvannia">
+					Потребує проживання
+				  </label>
+				</div>
+               </div>
+               <div class="form-group">
+                <label for="id_mistsya_prozhyvannya">Місце порживання</label>
+				  <input list="id3" class="form-control" name="id_mistsya_prozhyvannya" 
+                  placeholder="Виберіть місце проживання" autocomplete="off" value="{{uchasnyky.id_mistsya_prozhyvannya}}">
+   				<datalist id="id3">
+    				{{#each mistsya_prozhyvannya}}
+					<option value="{{this.id_mistsya_prozhyvannya}}">
+					{{this.mistsya_prozhyvannya_nazva}}
+					</option>
+					{{/each}}
+   				</datalist>			  
+               </div>
+			  <input type="hidden" name="id_uchasnyky" value="{{uchasnyky.id_uchasnyky}}" />
+              <input type="hidden" name="id_konferentsiyi" value="{{id_konferentsiyi}}" />
+			  <input type="hidden" name="nazva_konferentsiyi" value="{{nazva_konferentsiyi}}" />
+              <button type="submit" class="btn btn-primary mx-2 my-2">Зберегти</button>
+			  <button type="reset" class="btn btn-primary">Очистити</button>
+        </form>
+      </div>
+</div>
+</div>

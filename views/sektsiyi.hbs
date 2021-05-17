@@ -1,0 +1,43 @@
+<div class="row">
+
+        <div class="col-12 text-center">
+            <h1 class="text-primary">Секції по конференції <br> "{{nazva_konferentsiyi}}"</h1>
+        </div>
+
+    <div class="col-12">
+        <div class="text-right">
+            <a href="/sektsiyi_add" class="btn btn-primary btn-sm my-2">Додати секцію </a>
+        </div>
+        <div id="accordion1" role="tablist">
+            {{#each sektsiyi}}
+            <div class="card">
+                <div class=" btn btn-primary btn-sm" role="tab" id="headingTwo{{this.id_sektsiyi}}">
+                    <h6 class="mb-0">
+                        <a class="collapsed btn btn-primary text-left container-fluid" data-toggle="collapse" href="#collapseTwo{{this.id_konferentsiyi}}" role="button" aria-expanded="false" aria-controls="collapseTwo1">
+                            <div class="row">
+                                <div class="col-12" >
+                                    Назва секції: {{this.nazva_sektsiyi}}
+                                </div>
+<!--                                <div class="col-6" >-->
+<!--                                    Конференція: {{../this.nazva_konferentsiyi}}-->
+<!--                                </div>-->
+
+                            </div>
+                        </a>
+                        <a  href="/uchasnyky>" class="btn bg-success btn-sm" data-toggle="tooltip" title="Учасники">
+                        </a>
+                        <a  href="/sektsiyi_del/{{../this.id_sektsiyi}}" class="btn btn-danger btn-sm"
+                            onclick="return confirm('Ви впевнені, що хочете видалити запис?')"
+                            data-toggle="tooltip" title="Видалити секцію">
+                        </a>
+                        <a href="/sektsiyi_edit/{{../this.id_sektsiyi}}" class="btn btn-warning btn-sm"
+                           data-toggle="tooltip" title="Редагувати секцію">
+                        </a>
+
+                    </h6>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,58 @@
+
+<style>
+	#certificate {
+		width: 29cm;
+		height: 19cm;
+		background-image: url("/certificate.jpg");
+		background-size: contain;
+		background-repeat: no-repeat;
+		border: 4px double black;
+	}
+	#pib {
+		width: 170mm;
+		height: 13mm;
+		margin-left: 49mm;
+		margin-top: 96mm;
+		text-align: center;
+	}
+	#nazva {
+		width: 140mm;
+		height: 8mm;
+		margin-left: 63mm;
+		margin-top: 8mm;
+		text-align: center;
+	}
+	#spivrobitnyk {
+		width: 71mm;
+		height: 13mm;
+		margin-left: 188mm;
+		margin-top: 29mm;
+		text-align: center;
+	}
+	#data_konf {
+		width: 70mm;
+		height: 13mm;
+		margin-left: 100mm;
+		margin-top: 5mm;
+		text-align: center;
+	}
+</style>
+
+<body>
+	<div id="certificate">
+		<div id="pib">
+			<h2>{{uchasnyky.pib}}</h2>
+		</div>
+		<div id="nazva">
+			<h3>{{uchasnyky.nazva_konferentsiyi}}</h3>
+		</div>
+		<div id="spivrobitnyk">
+			<h3>{{uchasnyky.prizvyshche}}</h3>
+		</div>
+		<div id="data_konf">
+			<h3>{{uchasnyky.data_pochatku}}-{{uchasnyky.data_zakinchennya}}</h3>
+		</div>
+	</div>
+</body>
+
+

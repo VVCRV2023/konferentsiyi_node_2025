@@ -1,0 +1,21 @@
+<table width="100%" border="1">
+  <tbody>
+    <tr align="center" style="font-weight: 600;">
+      <td>Назва конференції</td>
+      <td>Дата початку</td>
+      <td>Дата закінчення</td>
+      <td>Кількість учасників</td>
+    </tr>
+	  {{#each konf_top}} 
+    <tr>
+      <td>{{this.nazva_konferentsiyi}}</td>
+      <td align="center">{{this.data_pochatku}}</td>
+      <td align="center">{{this.data_zakinchennya}}</td>
+      <td align="center">{{this.kilkist}}</td>
+    </tr>
+  </tbody>
+	{{/each}}
+</table>
+
+
+

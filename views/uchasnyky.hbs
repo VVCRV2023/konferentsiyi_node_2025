@@ -1,0 +1,59 @@
+<div class="container-fluid" style="min-height: 50vh">
+    <div class="row">
+        <div class="col-12 text-center">   
+            <h1 class="text-primary">Учасники</h1>
+            <h3 class="text-primary">по конференції: &#8220;{{nazva_konferentsiyi}}&#8220;</h3>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-12 text-center">
+            <div class="text-right">
+                <a href="/uchasnyky_create/{{id_konferentsiyi}}/{{nazva_konferentsiyi}}" class="btn btn-primary btn-sm my-2">Додати запис </a>
+            </div>
+            <div class="table-responsive">
+  	            <table class="table table-hover table-bordered">
+  		        <tbody>
+                <tr class="text-dark table-primary">
+                    <th scope="col" ></th>
+                    <th scope="col" ></th>
+                    <th scope="col" >ПІБ</th>
+                    <th scope="col" >E-mail</th>
+                    <th scope="col" >Телефон</th>
+                    <th scope="col" >Ступінь</th>
+                    <th scope="col" >Звання</th>
+                    <th scope="col" >Тема</th>
+                    <th scope="col" >Проживання</th>
+                    <th scope="col" >Місце проживання</th>
+                     <th scope="col" ></th>
+                </tr>
+	  		    {{#each uchasnyky}} <!-- початок циклу для динамічного додавання рядків -->
+                <tr class="text-dark">
+                    <td>
+                        <form action="uchasnyky_delete/{{this.id_uchasnyky}}/{{this.id_konferentsiyi}}/{{../nazva_konferentsiyi}}" method="POST" style="display:inline;">
+                            <input type="submit" value="Видалити" class="btn btn-warning btn-sm"/>
+                        </form>
+                    </td>
+                    <td><a href="/uchasnyky_edit/{{this.id_uchasnyky}}/{{this.id_konferentsiyi}}/{{../nazva_konferentsiyi}}/{{this.prozhyvannia}}" class="btn bg-success btn-sm">Редагувати</a></td>
+                    <td>{{this.pib}}</td>
+                    <td>{{this.e_mail}}</td>
+                    <td>{{this.telefon}}</td>
+                    <td>{{this.stupin}}</td> 
+                    <td>{{this.zvannia}}</td> 
+                    <td>{{this.tema}}</td> 
+                    <td>{{this.prozhyvannia}}</td> 
+                    <td>{{this.mistsya_prozhyvannya}}</td>
+                    <td><a href="/certificate/{{this.id_uchasnyky}}/" class="btn bg-primary btn-sm">Сертифікат</a></td>  
+                </tr>
+                {{/each}} <!-- кінець циклу для динамічного додавання рядків -->
+  		        </tbody>
+	            </table>
+            </div>		</div>	</div>
+
+
+
+
+
+</div>
+

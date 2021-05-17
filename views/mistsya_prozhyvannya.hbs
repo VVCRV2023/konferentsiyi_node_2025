@@ -1,0 +1,34 @@
+<h1>Місця проживання</h1>
+
+<table>
+	<tr>
+		<th>Тип</th>
+		<th>Назва</th>
+        <th>Адреса</th>
+        <th>Телефон</th>
+		<th></th>
+	</tr>
+	{{#each mistsya_prozhyvannya}}
+	<tr>
+		<td>{{this.typ_prozhyvannya}}</td>
+		<td>{{this.nazva_prozhyvannya}}</td>
+        <td>{{this.adresa_prozhyvannya}}</td>
+        <td>{{this.telefon_prozhyvannya}}</td>
+		<td>
+			<!-- Редагувати/Видалити -->
+		</td>
+	</tr>
+	{{/each}}
+</table>
+
+<div class="form-group">
+    <label for="typ_prozhyvannya">Тип проживання</label>
+	<input list="id" class="form-control" name="typ_prozhyvannya" 
+	placeholder="Виберіть тип проживання" autocomplete="off">
+   	<datalist id="id">
+    	<option value="готель"></option>
+		<option	value="гуртожиток"></option>
+		<option	value="хостел"></option>
+   	</datalist> 			  
+</div>
+
