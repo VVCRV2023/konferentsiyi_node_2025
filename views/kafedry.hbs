@@ -18,9 +18,23 @@
 	  		{{#each kafedry}} <!-- початок циклу для динамічного додавання рядків -->
     		<tr class="text-dark">
 				<td>
+
+					<!-- За методом POST:-->
 					<form action="delete/{{this.id_kafedry}}" method="POST" style="display:inline;">
+						<input type="hidden" name="_csrf" value="{{../csrfToken}}">
 						<input type="submit" value="Видалити" class="btn btn-warning btn-sm"/>
 					</form>
+					
+
+					<!-- А це за методом DELETE: 
+					<button class="btn btn-warning btn-sm" onclick="fetch('/delete/{{this.id_kafedry}}', { method: 'DELETE' }).then(() => window.location.reload());">Видалити</button>
+					-->
+					<!-- then(() => window.location.reload()): Після успішного виконання запиту DELETE, виконується оновлення сторінки. Це забезпечує, що зміни відображаються на екрані. -->
+					<!-- Це потрібно, бо метод DELETE не підтримує перенаправлення (res.redirect) так, як це робить метод GET -->
+
+				
+				
+				
 				</td>
 				<td>
 					<a href="/edit/{{this.id_kafedry}}" class="btn bg-success btn-sm">Редагувати</a>

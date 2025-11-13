@@ -1,16 +1,28 @@
-const mysql = require("mysql2");
-const express = require("express");
-const bodyParser = require("body-parser");
-const hbs = require("hbs");
-const expressHbs = require("express-handlebars");
-const path = require('path') //робота з шляхами
+// Імпортуємо потрібні модулі
+import mysql from 'mysql2';                 // для роботи з MySQL
+import express from 'express';              // веб-фреймворк
+import bodyParser from 'body-parser';       // для парсингу POST-запитів
+import hbs from 'hbs';                      // шаблонізатор Handlebars
+import { engine } from 'express-handlebars';// розширені можливості Handlebars
+import path from 'path';                    // робота з шляхами
+import { fileURLToPath } from 'url';        // для __dirname у ESM
+// Отримуємо __dirname у ESM
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+// Ініціалізуємо Express
 const app = express();
-const urlencodedParser = bodyParser.urlencoded({extended: false}); //для обробки POST форм
+// Створюємо парсер для обробки POST форм
+const urlencodedParser = bodyParser.urlencoded({ extended: false });
 
-zagolovok=global.zagolovok
-pool=global.pool
+//захист форм
+//import csurf from 'csurf'; 
+//const csrfProtection = csurf({ cookie: true });
+//app.use(csrfProtection);
 
-module.exports = function(app) {
+const zagolovok=global.zagolovok
+import { pool } from './index.js';
+
+export default function(app) {
     
     app.get("/kafedry", function(req, res){
         if (req.session.username) {
@@ -33,18 +45,18 @@ module.exports = function(app) {
     
     });
     
-    app.get("/create", function(req, res){
-        if (req.session.username && global.prava=='admin') {
+    app.get("/create", (req, res) => {
+    if (req.session.username && global.prava=='admin') {
         res.render("create.hbs", {
             zagolovok: zagolovok
         });
     } else {
-        res.redirect("/kafedry"); //якщо не адміністратор то переходимо на сторінку кафедри
+        res.redirect("/kafedry");
     }
-    });
+});
     
     app.post("/create", urlencodedParser, function (req, res) {
-        if(!req.body) return res.sendStatus(400);
+        if(!req.body) return res.sendStatus(400); //перевірка чи існує тіло запиту (req.body)
         const nazva_kafedry = req.body.nazva_kafedry;
         const roztashuvannya = req.body.roztashuvannya;
         pool.query("INSERT INTO kafedry (nazva_kafedry, roztashuvannya) VALUES (?,?)", 
@@ -71,6 +83,7 @@ module.exports = function(app) {
     });
     
     
+    //put замість post - тут ще не перероблено
     app.post("/edit", urlencodedParser, function (req, res) {
     
         if(!req.body) return res.sendStatus(400);
@@ -85,6 +98,7 @@ module.exports = function(app) {
         });
     });
     
+    //delete замість post
     app.post("/delete/:id_kafedry", function(req, res){
     
         const id_kafedry = req.params.id_kafedry;

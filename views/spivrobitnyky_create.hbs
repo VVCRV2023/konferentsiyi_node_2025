@@ -3,6 +3,8 @@
       	<div class="col-6 text-center mx-auto">
             <h2 class="text-primary">Співробітники <br> (новий запис)</h2>
  		  <form method="post">
+              <!-- CSRF токен -->
+              <input type="hidden" name="_csrf" value="{{csrfToken}}" id="csrfToken">
               <div class="form-group">
                 <label for="id_kafedry">Кафедра</label>
 				  <input list="id" class="form-control" name="id_kafedry" 
@@ -21,7 +23,7 @@
                </div>
 			  <div class="form-group">
                 <label for="imya">Ім'я</label>
-                <input type="text" class="form-control" name="imya" placeholder="Вкажіть ім'">
+                <input type="text" class="form-control" name="imya" placeholder="Вкажіть ім'я">
                </div>
 			  <div class="form-group">
                 <label for="pobatkovi">По-батькові</label>

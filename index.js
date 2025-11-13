@@ -1,74 +1,114 @@
-const mysql = require("mysql2");
-const express = require("express");
-const bodyParser = require("body-parser");
-const hbs = require("hbs");
-const expressHbs = require("express-handlebars");
-const path = require('path') //робота з шляхами
+// Імпортуємо потрібні модулі
+import mysql from 'mysql2';                 // для роботи з MySQL
+import express from 'express';              // веб-фреймворк
+import bodyParser from 'body-parser';       // для парсингу POST-запитів
+import hbs from 'hbs';                      // шаблонізатор Handlebars
+import { engine } from 'express-handlebars';// розширені можливості Handlebars
+import path from 'path';                    // робота з шляхами
+import { fileURLToPath } from 'url';        // для __dirname у ESM
+// Отримуємо __dirname у ESM
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+// Ініціалізуємо Express
 const app = express();
-const urlencodedParser = bodyParser.urlencoded({extended: false}); //для обробки POST форм
+// Створюємо парсер для обробки POST форм
+const urlencodedParser = bodyParser.urlencoded({ extended: false });
+
+import bcrypt from 'bcrypt';                // для хешування паролів
+
+//захист форм
+import csurf from 'csurf'; 
+import PDFDocument from 'pdfkit';
+import fs from 'fs';
+
+
 
 app.use(express.static('img'))
 
-const zagolovok = "Облік конференцій 2025"
+const zagolovok = "Облік конференцій"
+global.zagolovok =zagolovok
 
 //авторизація
-function createStore() {
-var pool = mysql.createPool({
+export const pool = mysql.createPool({
     connectionLimit: 5,
     host: "localhost",
     user: "root",
-    database: "konferentsiyi_х",
+    database: "konf_node",
     password: ""
 });
-global.pool =pool
-}
-
-var cookieParser = require("cookie-parser");
-var session = require("express-session");
-
-app.use(bodyParser.json()) //для передачі даних з форми реєстрації
-
-var store = createStore()
-
-app.use(cookieParser())
-app.use(session({ //створення сесії
-    store: store,
-    resave: false,
-    saveUninitialized: true,
-    secret: 'supersecret' //рядок підпису в cookie  ідентифікатор сесії
-}))
 
 
-app.post("/login", function(req, res){
+// Імпорт модулів через import замість require
+import cookieParser from 'cookie-parser';      // для роботи з cookie
+import session from 'express-session';         // для роботи з сесіями
 
-    var foundUser
-    var e_mail=req.body.username
-    var parol=req.body.password
-    pool.query("SELECT\n" + //запит на відбір користувача по даних форми реєстрації
-        "uchasnyky.e_mail,\n" +
-        "uchasnyky.parol,\n" +
-        "uchasnyky.prava\n" +
-        "FROM\n" +
-        "uchasnyky\n" +
-        "WHERE\n" +
-        "uchasnyky.e_mail =  ? AND\n" +
-        "uchasnyky.parol =  ?", [e_mail, parol] ,function(err, data) {
-        if(err) return console.log(err);
-        if (data.length>0) { //якщо користувач існує
-            foundUser = data[0].e_mail
-            global.prava =data[0].prava
+app.use(cookieParser());
+app.use(session({
+    secret: 'supersecret',   // рядок для підпису cookie
+    resave: false,            // не зберігати сесію, якщо вона не змінювалася
+    saveUninitialized: true   // зберігати нову сесію, навіть якщо вона порожня
+}));
+
+// Body parser для HTML форм
+app.use(bodyParser.urlencoded({ extended: false }));
+// (якщо потрібно, можна ще bodyParser.json() для JSON API)
+app.use(bodyParser.json());
+
+//захист форм
+// CSRF middleware — токен зберігається в сесії
+app.use(csurf());
+
+// передаємо токен у всі шаблони
+app.use((req, res, next) => {
+    res.locals.csrfToken = req.csrfToken();
+    next();
+});
+
+app.post("/login", function(req, res) {
+    const e_mail = req.body.username;
+    const parol = req.body.password;
+
+    // Запит до бази даних для отримання користувача за його email
+    pool.query(`
+        SELECT uchasnyky.e_mail, uchasnyky.parol, uchasnyky.prava
+        FROM uchasnyky
+        WHERE uchasnyky.e_mail = ?
+    `, [e_mail], function(err, data) {
+        if (err) {
+            console.log(err);
+            return res.status(500).send('Помилка сервера');
         }
-        console.log(global.prava);
 
-    if (foundUser !== undefined) {
-        req.session.username = foundUser
-        console.log(req.session.username);
-        res.send(req.session.username) //відправляємо ім'я користувача
-        //return  res.redirect("/kafedry") //після успішної авторизації переходимо на кафедри
-    } else {
-        console.log('Error 2');
-    }
-    }); //завершення pool.query
+        if (data.length === 0) {
+            // Якщо користувача не знайдено
+            return res.status(401).send('Неправильний логін або пароль');
+        }
+
+        // Отримуємо знайденого користувача
+        const foundUser = data[0];
+        
+        // Порівнюємо введений пароль з хешованим паролем з бази даних
+        bcrypt.compare(parol, foundUser.parol, function(err, isMatch) {
+            if (err) {
+                console.log(err);
+                return res.status(500).send('Помилка порівняння паролів');
+            }
+
+            if (isMatch) {
+                // Якщо пароль правильний
+                req.session.username = foundUser.e_mail;
+                global.prava = foundUser.prava;
+                
+                console.log(req.session.username);
+                console.log(global.prava);
+                
+                res.send(req.session.username); // Відправляємо ім'я користувача
+            } else {
+                // Якщо пароль неправильний
+                return res.status(401).send('Неправильний логін або пароль');
+            }
+        });
+    });
 });
 
 
@@ -79,15 +119,12 @@ app.get("/logout", function(req, res){
 
 //фін авторизація
 
-global.zagolovok =zagolovok
-
-
-app.engine("hbs", expressHbs( //налаштування блочної структури
+app.engine("hbs", engine( //налаштування блочної структури
     {
-        layoutsDir: "views", //каталог для головного файлу index.hbs
-        defaultLayout: "index",
-        extname: "hbs",
-        partialsDir: "views" //каталог для викоремлених блоків, можна підкаталог, наприкдлад: layoutsDir: "views/layouts"
+        layoutsDir: path.join(__dirname, 'views'),   // каталог layout
+        defaultLayout: 'index',                                 // головний layout
+        extname: 'hbs',                                         // розширення файлів
+        partialsDir: path.join(__dirname, 'views') 
     }
 ))
 app.set("view engine", "hbs");
@@ -103,17 +140,20 @@ app.listen(PORT, function(){
     console.log("Сервер");
 });
 
-const kafedry = require('./kafedry')
-kafedry(app)
+// Імпорт модулів через import замість require
+// Виклик функцій для підключення маршрутов або логіки
+import kafedry from './kafedry.js';
+kafedry(app);
 
-const spivrobitnyky = require('./spivrobitnyky')
-spivrobitnyky(app)
+import spivrobitnyky from './spivrobitnyky.js';
+spivrobitnyky(app);
 
-const konferentsiyi = require('./konferentsiyi')
-konferentsiyi(app)
+import konferentsiyi from './konferentsiyi.js';
+konferentsiyi(app);
 
-const uchasnyky = require('./uchasnyky')
-uchasnyky(app)
+import uchasnyky from './uchasnyky.js';
+uchasnyky(app);
+
 
 app.get("/konf_top", function(req, res){
     pool.query("SELECT \
@@ -123,7 +163,8 @@ app.get("/konf_top", function(req, res){
     Count(uchasnyky.id_uchasnyky) AS kilkist \
     FROM \
     konferentsiyi \
-    Left Join uchasnyky ON uchasnyky.id_konferentsiyi = konferentsiyi.id_konferentsiyi \
+    Inner Join sektsiyi ON sektsiyi.id_konferentsiyi = konferentsiyi.id_konferentsiyi \
+    Inner Join uchasnyky ON uchasnyky.id_sektsiyi = sektsiyi.id_sektsiyi \
     GROUP BY \
     konferentsiyi.nazva_konferentsiyi, \
     konferentsiyi.data_pochatku, \
@@ -138,4 +179,116 @@ app.get("/konf_top", function(req, res){
             boostrap_v: true
         });
     });
+});
+
+
+//Звіти 2025
+app.get("/rating_kaf", (req, res) => {
+  const sql = `
+    SELECT
+      kafedry.nazva_kafedry,
+      COUNT(konferentsiyi.id_konferentsiyi) AS count_k
+    FROM kafedry
+    LEFT JOIN spivrobitnyky ON spivrobitnyky.id_kafedry = kafedry.id_kafedry
+    LEFT JOIN konferentsiyi ON konferentsiyi.id_spivrobitnyky = spivrobitnyky.id_spivrobitnyky
+    GROUP BY kafedry.nazva_kafedry
+    ORDER BY count_k DESC
+    LIMIT 10
+  `;
+
+  pool.query(sql, (err, rows) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).send("Помилка при формуванні PDF-звіту");
+    }
+
+    const doc = new PDFDocument({ margin: 40, size: "A4" });
+
+    res.setHeader("Content-Disposition", "attachment; filename=rating_kafedr.pdf");
+    res.setHeader("Content-Type", "application/pdf");
+    doc.pipe(res);
+
+    doc.registerFont("Arial", "./fonts/arial.ttf");
+    doc.font("Arial");
+
+    // Заголовок
+    doc.fontSize(18).text("Рейтинг кафедр за кількістю конференцій", { align: "center" });
+    doc.moveDown();
+
+    // Початкові координати
+    let y = doc.y + 10;
+    const col1 = 50;   // №
+    const col2 = 100;  // Назва кафедри
+    const col3 = 450;  // Кількість конференцій
+
+    // 🟩 Шапка таблиці
+    doc.fontSize(12).text("№", col1, y);
+    doc.text("Назва кафедри", col2, y);
+    doc.text("Кількість конференцій", col3, y);
+
+    // Додаємо трохи відступу перед лінією
+    y += 40;
+    doc.moveTo(50, y).lineTo(550, y).stroke();
+    y += 10;
+
+    // 🟨 Дані таблиці
+    let index = 1;
+    rows.forEach((row) => {
+      doc.text(index.toString(), col1, y);
+      doc.text(row.nazva_kafedry, col2, y, { width: 330 });
+      doc.text(row.count_k.toString(), col3, y, { align: "right", width: 80 });
+      y += 20;
+
+      // Перехід на нову сторінку при потребі
+      if (y > 750) {
+        doc.addPage();
+        y = 50;
+      }
+
+      index++;
+    });
+
+    //діаграма
+// Початок координат для діаграми
+const chartX = 50;
+const chartY = y + 20; // y після таблиці
+const chartWidth = 400;
+const chartHeight = 200;
+
+// Знаходимо максимальне значення для масштабування
+const maxCount = Math.max(...rows.map(r => r.count_k));
+
+// Малюємо стовпчики
+rows.forEach((row, i) => {
+  const barWidth = 30;
+  const barHeight = (row.count_k / maxCount) * chartHeight;
+  const x = chartX + i * (barWidth + 15); // 15 — відступ між стовпчиками
+  const yBar = chartY + (chartHeight - barHeight);
+
+  // Встановлюємо сірий колір
+  doc.fillColor('#808080'); // сірий колір
+
+  // Для штрихованого стовпчика
+  doc.save();                // зберігаємо стан
+  doc.dash(2, { space: 2 }); // штрихи: 2px лінія, 2px проміжок
+  doc.rect(x, yBar, barWidth, barHeight).fill();
+  doc.undash();              // скасовуємо штрихування
+  doc.restore();             // відновлюємо стан
+
+  // Підпис під стовпчиком
+  doc.fillColor('black')
+     .fontSize(10)
+     .text(row.nazva_kafedry, x, chartY + chartHeight + 5, { width: barWidth, align: 'center' });
+
+  // Значення зверху стовпчика
+  doc.text(row.count_k.toString(), x, yBar - 12, { width: barWidth, align: 'center' });
+});
+
+// Оновлюємо y після діаграми для наступного контенту
+y = chartY + chartHeight + 30;
+
+    //кін діаграма
+    
+    doc.end();
+  });
 });

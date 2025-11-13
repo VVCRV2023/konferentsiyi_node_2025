@@ -3,6 +3,7 @@
       	<div class="col-6 text-center mx-auto">
             <h2 class="text-primary">Конференції <br> (новий запис)</h2>
  		  <form method="post" name="form1">
+              <input type="hidden" name="_csrf" value="{{csrfToken}}" id="csrfToken">
               <div class="form-group">
                 <label for="id_spivrobitnyky">Відповідальний</label>
 				  <input list="id" class="form-control" name="id_spivrobitnyky" 

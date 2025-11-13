@@ -6,6 +6,7 @@
 				<br>(редагування)
 			</h2>
  		  <form action="/edit" method="post">
+            <input type="hidden" name="_csrf" value="{{csrfToken}}" id="csrfToken">
             <input type="hidden" name="id_kafedry" value="{{kafedry.id_kafedry}}" />
             <div class="form-group">
                 <label for="nazva_kafedry">Назва кафедри</label>

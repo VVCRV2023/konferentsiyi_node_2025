@@ -2,7 +2,9 @@
 	<div class="row">
       	<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 text-center mx-auto">
             <h2 class="text-primary">Кафедри <br> (новий запис)</h2>
- 		  <form method="post">
+ 		  <form method="post" action="/create">
+              <!-- CSRF токен -->
+              <input type="hidden" name="_csrf" value="{{csrfToken}}" id="csrfToken">
               <div class="form-group">
                 <label for="nazva_kafedry">Назва кафедри</label>
                 <input type="text" class="form-control" name="nazva_kafedry" placeholder="Введіть назву кафедри">

@@ -17,6 +17,7 @@
     <div class="row">	
         <div class="col-12">	
         <form method="post" class="form-inline my-2">
+                <input type="hidden" name="_csrf" value="{{csrfToken}}" id="csrfToken">
                 <div class="form-group mx-auto">
                     <div class="form-group">
                         <label for="data_pochatku">з</label>
@@ -57,10 +58,10 @@
             </div>
             <div class="card-footer text-muted"> 
                 <form action="konferentsiyi_delete/{{this.id_konferentsiyi}}" method="POST" style="display:inline;">
-                            <input type="submit" value="Видалити" class="btn btn-warning btn-sm"/>
+                    <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+                    <input type="submit" value="Видалити" class="btn btn-warning btn-sm"/>
                 </form>
                 <a href="/konferentsiyi_edit/{{this.id_konferentsiyi}}" class="btn bg-success btn-sm">Редагувати</a>
-                <a href="/uchasnyky/{{this.id_konferentsiyi}}/{{this.nazva_konferentsiyi}}" class="btn bg-primary btn-sm">Учасники</a>
             </div>
         </div>
 

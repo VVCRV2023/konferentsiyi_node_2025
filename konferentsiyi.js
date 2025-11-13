@@ -1,16 +1,28 @@
-const mysql = require("mysql2");
-const express = require("express");
-const bodyParser = require("body-parser");
-const hbs = require("hbs");
-const expressHbs = require("express-handlebars");
-const path = require('path') //робота з шляхами
+// Імпортуємо потрібні модулі
+import mysql from 'mysql2';                 // для роботи з MySQL
+import express from 'express';              // веб-фреймворк
+import bodyParser from 'body-parser';       // для парсингу POST-запитів
+import hbs from 'hbs';                      // шаблонізатор Handlebars
+import { engine } from 'express-handlebars';// розширені можливості Handlebars
+import path from 'path';                    // робота з шляхами
+import { fileURLToPath } from 'url';        // для __dirname у ESM
+// Отримуємо __dirname у ESM
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+// Ініціалізуємо Express
 const app = express();
-const urlencodedParser = bodyParser.urlencoded({extended: false}); //для обробки POST форм
+// Створюємо парсер для обробки POST форм
+const urlencodedParser = bodyParser.urlencoded({ extended: false });
 
-zagolovok=global.zagolovok
-pool=global.pool
+//захист форм
+//import csurf from 'csurf'; 
+//const csrfProtection = csurf({ cookie: true });
+//app.use(csrfProtection);
 
-module.exports = function(app) {
+const zagolovok=global.zagolovok
+import { pool } from './index.js';
+
+export default function(app) {
 
 
     app.get("/konferentsiyi", function(req, res){
@@ -30,7 +42,7 @@ module.exports = function(app) {
         concat(spivrobitnyky.prizvyshche,' ',Left(spivrobitnyky.imya,1),'. ', Left(spivrobitnyky.pobatkovi,1),'.') as prizvyshche, \
         DATE_FORMAT(konferentsiyi.data_pochatku,'%d.%m.%Y') AS data_pochatku, \
         DATE_FORMAT(konferentsiyi.data_zakinchennya, '%d.%m.%Y') AS data_zakinchennya, \
-        (konferentsiyi.data_zakinchennya-konferentsiyi.data_pochatku) AS truvalist, \
+        DATEDIFF(konferentsiyi.data_zakinchennya,konferentsiyi.data_pochatku) AS truvalist, \
         konferentsiyi.id_spivrobitnyky \
         FROM \
         konferentsiyi \

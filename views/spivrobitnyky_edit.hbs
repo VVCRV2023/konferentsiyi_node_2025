@@ -6,6 +6,7 @@
 				<br>(редагування)
 			</h2>
  		  <form method="post" action="/spivrobitnyky_edit">
+              <input type="hidden" name="_csrf" value="{{csrfToken}}" id="csrfToken">
               <div class="form-group">
                 <label for="id_kafedry">Кафедра</label>
 				  <input list="id" class="form-control" name="id_kafedry" placeholder="Виберіть кафедру" 
@@ -40,3 +41,4 @@
       </div>
 </div>
 </div>
+
